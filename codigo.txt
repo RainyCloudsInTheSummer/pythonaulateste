@@ -1,0 +1,30 @@
+-- Obtendo acesso ao botão ao qual este script está anexado
+local button = script.Parent
+-- Obtendo acesso ao serviço MarketplaceService
+local MPS = game:GetService("MarketplaceService")
+-- Obtendo acesso ao objeto "Rig" (este é o modelo com o acessório)
+local rig = script.Parent.Parent:WaitForChild('Rig')
+-- Obtendo acesso ao acessório que daremos ao jogador
+-- Substitua 'o nome do seu acessório' pelo nome do seu acessório
+local accessory = rig:WaitForChild('o nome do seu acessório')
+-- Definindo o ID do objeto (produto) a ser comprado
+local id = 000000000 -- Substitua os zeros pelo ID do seu produto
+-- Função que dá o acessório ao jogador após a compra
+function getAcc(player)
+	-- Solicitando ao jogador que compre um objeto com o ID especificado
+	MPS:PromptProductPurchase(player, id)
+	-- Configurando o evento ProcessReceipt para responder às compras
+	MPS.ProcessReceipt = function(receiptInfo)
+		-- Verificando se o ID do produto no recibo corresponde ao nosso ID
+		if receiptInfo.ProductId == id then
+			-- Encontrando o jogador pelo UserID
+			local player = game.Players:GetPlayerByUserId(receiptInfo.PlayerId)
+			-- Clonando o acessório
+			local acc = accessory:Clone()
+			-- Adicionando o acessório ao personagem do jogador
+			player.Character.Humanoid:AddAccessory(acc)
+		end
+	end
+end
+-- Chamando a função sempre que o botão for clicado
+button.ClickDetector.MouseClick:Connect(getAcc)
